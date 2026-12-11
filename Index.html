@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITY HOTEL OTP</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+<h2>CITY HOTEL OTP Verification</h2>
+
+<input id="phone" placeholder="+91 Mobile Number" />
+<div id="recaptcha-container"></div>
+<button onclick="sendOTP()">Send OTP</button>
+
+<br><br>
+<input id="otp" placeholder="Enter OTP" />
+<button onclick="verifyOTP()">Verify OTP</button>
+
+<p id="msg"></p>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyCGfVQcOqdxkrUiMSgRyvRuBH_zu5Z-Ru4",
+authDomain: "city-hotel-app.firebaseapp.com",
+projectId: "city-hotel-app",
+storageBucket: "city-hotel-app.firebasestorage.app",
+messagingSenderId: "780756036769",
+appId: "1:780756036769:web:10c0a274d41b33c22394e0",
+measurementId: "G-54CLFTQF2X"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+auth.languageCode = "en";
+
+window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+"recaptcha-container",
+{ size: "normal" }
+);
+
+let confirmationResult;
+
+async function sendOTP() {
+try {
+const phone = document.getElementById("phone").value.trim();
+confirmationResult = await auth.signInWithPhoneNumber(
+phone, window.recaptchaVerifier
+);
+document.getElementById("msg").innerText = "OTP Sent Successfully";
+} catch(e) {
+document.getElementById("msg").innerText = e.message;
+}
+}
+
+async function verifyOTP() {
+try {
+const code = document.getElementById("otp").value.trim();
+await confirmationResult.confirm(code);
+document.getElementById("msg").innerText = "OTP Verified Successfully";
+} catch(e) {
+document.getElementById("msg").innerText = "Wrong OTP: " + e.message;
+}
+}
+</script>
+</body>
+</html>
